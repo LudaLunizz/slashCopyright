@@ -20,11 +20,14 @@ Only the latest release (or the latest `main`, while there is no release) gets s
 
 ## What is in scope
 
-TODO(secure-tree): the parts of slashCopyright that touch files, the network, credentials or other programs.
+- `skill/copyright/stamp.py`: lists the git-tracked files of the repo it is given and, only with `--write`, rewrites the source files there to add a header. It never touches files outside that repo's `git ls-files`. A way to make it write outside the repo, or change a file's content other than adding the header, is in scope.
+- `skill/copyright/SKILL.md`: the steps Claude follows. They run `git`, `gh` (repo info, licence texts, the owner's repo list) and, after the owner says yes, a read-only Sonnet or Haiku agent. A step that makes Claude commit, push, change an existing licence, or start the agent without the owner's yes is in scope.
 
 ## What is not a vulnerability by itself
 
-TODO(secure-tree): known limits that are how it works.
+- The agent reads the project, so the project's text goes to the model the user runs Claude Code with. That is the point of the agent and why the skill asks first.
+- The licence suggestion is advice, not legal advice. A wrong suggestion is a bug, not a vulnerability.
+- A file copied from someone else without any notice in it gets the header unless it is excluded; the skill tells Claude to check the dry-run list for those.
 
 ## Disclosure
 
