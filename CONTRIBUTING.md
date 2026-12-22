@@ -5,14 +5,19 @@ commands; the [README](README.md) says what slashCopyright does.
 
 ## Setup
 
-TODO(secure-tree): table of the main paths and what they are, plus what is needed to build.
+| Path | What it is |
+|---|---|
+| `skill/copyright/SKILL.md` | The steps Claude follows for `/copyright`. |
+| `skill/copyright/stamp.py` | Adds the copyright + SPDX header to source files. Python 3 standard library and `git` only. |
+
+Nothing to build. Link `skill/copyright` into a Claude Code skills folder to try it.
 
 ## Before you open a pull request
 
 These are what CI runs (`.github/workflows/`):
 
 ```sh
-TODO(secure-tree): the exact CI commands
+python3 skill/copyright/stamp.py --selftest
 ```
 
 ## Conventions
