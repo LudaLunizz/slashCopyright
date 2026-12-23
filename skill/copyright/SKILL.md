@@ -9,7 +9,8 @@ argument-hint: "[REPO_PATH]"
 Make a project's copyright and licence complete and consistent. REPO_PATH defaults to the current git repo.
 This is local work only: edit the working tree, show the result, stop. Commit, push and PRs follow the user's normal git workflow, and only when they say so.
 
-- Holder: `LudaLunizz` (never a real name or email).
+- Holder: `LudaLunizz` (never a real name).
+- Contact: `hello@ludalunizz.com`, the owner's public address. It is the only email that goes into a project; never the private ones (telenet, protonmail).
 - Year: this year (`date +%Y`). Never change the year or text of a copyright line that is already there.
 - Header script: `stamp.py` next to this file. Check it with `python3 stamp.py --selftest`.
 
@@ -64,6 +65,7 @@ Two licences at the user's choice ("GPL 3 and MIT", "MIT or Apache") is a dual l
    Proprietary: `package.json` `"license": "UNLICENSED"`; Cargo and Python get no licence field. Do not touch generated files (lockfiles, THIRD-PARTY-NOTICES made by a build script).
 3. **README**: a `## License` section at the end (or the License/Licence heading that is there):
    `Copyright © YEAR HOLDER.` then one sentence, for example `<Name> is licensed under the MIT License (MIT, see [LICENSE](LICENSE)).` Dual: `<Name> is dual-licensed under A or B, at your option (A OR B, see [LICENSE-X](LICENSE-X) and [LICENSE-Y](LICENSE-Y)).` Proprietary: `Copyright © YEAR HOLDER. All rights reserved.`
+   Then the contact line: `Contact: hello@ludalunizz.com.` Proprietary: `For permission to use it, write to hello@ludalunizz.com.` Add it when it is missing, also in a License section that is already there (without changing its copyright line). The source headers and LICENSE get no email.
 4. **Source headers**: dry run first, then write:
    `python3 stamp.py REPO ID [--holder "HOLDER"] [--exclude 'GLOB' ...]` → read the list → `... --write`. Quote a dual id: `"GPL-3.0-only OR MIT"`.
    Use `--exclude` for files that came from someone else without a notice (copied snippets, test fixtures that must stay byte-identical, data whose content is checked). The script already skips symlinks, vendor folders, minified and generated files, and files with a notice. Read the "left alone" list: those carry someone else's notice. Keep them, and name them in the report.
