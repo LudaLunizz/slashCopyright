@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright © 2026 LudaLunizz
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: GPL-3.0-only OR MIT
 
 """Put a copyright + SPDX licence header at the top of a git repo's source files.
 

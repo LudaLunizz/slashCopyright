@@ -27,6 +27,8 @@ python3 skill/copyright/stamp.py --selftest
 
 ## Issues and pull requests
 
+What you contribute is licensed like the rest of the project: GPL-3.0-only OR MIT.
+
 Open an issue first for anything beyond a typo, saying what you want and why.
 Work on a branch named `<issue number>-short-name`, and start the pull request
 description with `Closes #<number>`. Wait for CI to be green; the maintainer
