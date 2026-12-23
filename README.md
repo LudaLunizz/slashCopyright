@@ -23,4 +23,4 @@ Link `skill/copyright` into a skills folder, for example a noname environment: `
 
 Copyright © 2026 LudaLunizz.
 
-slashCopyright is dual-licensed under the GNU General Public License v3.0 only or the MIT License, at your option (GPL-3.0-only OR MIT, see [LICENSE-GPL-3.0](LICENSE-GPL-3.0) and [LICENSE-MIT](LICENSE-MIT)). It comes with no warranty.
+slashCopyright is licensed under the GNU General Public License v3.0 only (GPL-3.0-only, see [LICENSE](LICENSE)). It comes with no warranty.
