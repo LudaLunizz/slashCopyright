@@ -39,7 +39,7 @@ First ask the owner, with AskUserQuestion, if an agent may read the project to s
 
 On yes, start the Agent tool with `model: "sonnet"` or `model: "haiku"` and this brief (fill in REPO):
 
-> Read-only: change nothing, write nothing. Suggest a licence for the project in REPO, owned by LudaLunizz.
+> Read-only: change nothing, write no files (no scratch files in /tmp either). Suggest a licence for the project in REPO, owned by LudaLunizz.
 > 1. What it is and how it ships: app, library, plugin/extension for a host program, website, game, data, assets. Read the README and the manifests.
 > 2. The licences of its dependencies and bundled files. Rust: `cargo metadata --format-version 1 --locked --offline | jq -r '.packages[] | "\(.name) \(.license)"' | sort -u` (no network; if it fails, read Cargo.toml). JS: the `license` field of each `node_modules/*/package.json` that exists. Python: `pyproject.toml`/`requirements*.txt`. Check vendored code, fonts, icons and other assets for their own licences.
 > 3. Rules from the host or the store: GNOME Shell extensions, Blender add-ons, WordPress plugins and Linux kernel modules must be GPL-compatible; also note other licence rules of the host.
@@ -53,17 +53,21 @@ Then ask the user with AskUserQuestion. Options: the suggestion (marked "(Recomm
 ## 4. Write it
 
 Use the SPDX id the user chose (examples: `MIT`, `Apache-2.0`, `GPL-3.0-only`, `MPL-2.0`). "All rights reserved" is `proprietary` below.
+Two licences at the user's choice ("GPL 3 and MIT", "MIT or Apache") is a dual licence: the SPDX expression `A OR B` in the order the user named them (`GPL-3.0-only OR MIT`).
 
-1. **LICENSE** (not for proprietary; never overwrite one that is there: back it up as `LICENSE.bak-relicense` only on a relicense the user approved).
-   Text from GitHub: `gh api licenses/KEY --jq .body > REPO/LICENSE`, KEY = the lowercase id without `-only`/`-or-later` (`gpl-3.0`, `mit`, `apache-2.0`).
+1. **LICENSE** (not for proprietary). One licence: `LICENSE`. Dual: one file per licence, `LICENSE-<SHORT>` (`LICENSE-GPL-3.0`, `LICENSE-MIT`, `LICENSE-APACHE`), and no plain `LICENSE`.
+   Text from GitHub: `gh api licenses/KEY --jq .body > FILE`, KEY = the lowercase id without `-only`/`-or-later` (`gpl-3.0`, `mit`, `apache-2.0`). LGPL builds on the GPL: also add the GPL text as `COPYING` (LGPL text as `COPYING.LESSER`).
    Then replace `[year]` and `[fullname]` (MIT, BSD, ISC) with the year and holder. Leave every other text as it is (GPL and Apache keep their own how-to placeholders).
+   Never overwrite a licence file that is there, except on a relicense the user approved: then copy the old file to the user's backup place outside the repo first (no `.bak` file inside the repo), and `git mv` it when only its name changes (`LICENSE` → `LICENSE-GPL-3.0`).
 2. **Manifests**: `Cargo.toml` `license = "ID"` in `[package]` (or `[workspace.package]` plus `license.workspace = true` in the members, if the workspace already works that way); `package.json` `"license": "ID"`; `pyproject.toml` `license = "ID"`.
+   Dual: Cargo and pyproject take `"A OR B"`; package.json takes `"(A OR B)"` (npm wants the brackets).
    Proprietary: `package.json` `"license": "UNLICENSED"`; Cargo and Python get no licence field. Do not touch generated files (lockfiles, THIRD-PARTY-NOTICES made by a build script).
 3. **README**: a `## License` section at the end (or the License/Licence heading that is there):
-   `Copyright © YEAR HOLDER.` then one sentence, for example `<Name> is licensed under the MIT License (MIT, see [LICENSE](LICENSE)).` Proprietary: `Copyright © YEAR HOLDER. All rights reserved.`
+   `Copyright © YEAR HOLDER.` then one sentence, for example `<Name> is licensed under the MIT License (MIT, see [LICENSE](LICENSE)).` Dual: `<Name> is dual-licensed under A or B, at your option (A OR B, see [LICENSE-X](LICENSE-X) and [LICENSE-Y](LICENSE-Y)).` Proprietary: `Copyright © YEAR HOLDER. All rights reserved.`
 4. **Source headers**: dry run first, then write:
-   `python3 stamp.py REPO ID [--holder "HOLDER"] [--exclude 'GLOB' ...]` → read the list → `... --write`.
-   Use `--exclude` for files that came from someone else without a notice (copied snippets, test fixtures that must stay byte-identical, data whose content is checked). The script already skips vendor folders, minified and generated files, and files with a notice. Read the "left alone" list: those carry someone else's notice. Keep them, and name them in the report.
+   `python3 stamp.py REPO ID [--holder "HOLDER"] [--exclude 'GLOB' ...]` → read the list → `... --write`. Quote a dual id: `"GPL-3.0-only OR MIT"`.
+   Use `--exclude` for files that came from someone else without a notice (copied snippets, test fixtures that must stay byte-identical, data whose content is checked). The script already skips symlinks, vendor folders, minified and generated files, and files with a notice. Read the "left alone" list: those carry someone else's notice. Keep them, and name them in the report.
+   "own header, other licence" lists files with the holder's header but another (or no) SPDX id. On a relicense the user approved, add `--relicense`: it changes the SPDX id only, keeps the copyright line and year, and skips files that also name someone else. Name the files it could not change in the report.
 5. **Check**: run the repo's usual quick check (`cargo check`/`cargo test`, `npm test`, the test script in the README). A header must never break a build or a test; if one does, undo that file (`git checkout -- FILE`) and name it in the report.
 
 ## 5. Report
