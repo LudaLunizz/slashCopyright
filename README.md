@@ -5,7 +5,8 @@ A Claude Code skill. Type `/copyright [REPO]` and it makes a project's copyright
 - checks the project is yours (not a fork, other authors named);
 - asks before it lets a Sonnet or Haiku agent read the project and suggest a licence (dependency licences, host rules, your earlier choices), then asks you to pick;
 - writes LICENSE (text from GitHub's licence API), the licence field in Cargo.toml / package.json / pyproject.toml, and the README's License section;
-- puts `Copyright © YEAR LudaLunizz` + `SPDX-License-Identifier` at the top of the source files, and leaves other people's notices and generated files alone.
+- handles one licence or two at the user's choice (`GPL-3.0-only OR MIT`: one `LICENSE-*` file each);
+- puts `Copyright © YEAR LudaLunizz` + `SPDX-License-Identifier` at the top of the source files, and leaves other people's notices, generated files and symlinks alone. On a relicense you approved, `--relicense` updates the SPDX id in your own headers.
 
 It edits the working tree and stops. Committing and pushing happen only when you say so.
 
