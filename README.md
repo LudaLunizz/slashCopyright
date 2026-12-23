@@ -10,6 +10,8 @@ A Claude Code skill. Type `/copyright [REPO]` and it makes a project's copyright
 
 It edits the working tree and stops. Committing and pushing happen only when you say so.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/demo-dark.gif"><source media="(prefers-color-scheme: light)" srcset="assets/demo-light.gif"><img src="assets/demo-dark.gif" width="860" alt="stamp.py dry run, --write, and the header it put on src/main.py"></picture>
+
 ## Files
 
 - `skill/copyright/SKILL.md`: the steps.
