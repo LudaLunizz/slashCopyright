@@ -162,6 +162,8 @@ if __name__ == "__main__":
     a.add_argument("--relicense", action="store_true", help="change the SPDX id in the holder's own headers")
     a.add_argument("--write", action="store_true")
     o = a.parse_args()
+    if not o.holder.strip():
+        a.error("--holder must not be empty")
     done, others, stale = stamp(o.repo, o.license, o.holder, o.year, o.exclude, o.write, o.relicense)
     for rel in done:
         print(("stamped " if o.write else "would stamp ") + rel)
