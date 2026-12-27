@@ -7,7 +7,7 @@
   stamp.py REPO LICENSE [--holder NAME] [--year YYYY] [--exclude GLOB ...] [--relicense] [--write]
     LICENSE: an SPDX id or expression (MIT, GPL-3.0-only, "GPL-3.0-only OR MIT") or "proprietary"
     (-> "All rights reserved."). Without --write it only lists what it would change (dry run).
-    Only git-tracked files with a known comment style are touched. Skipped: symlinks, files whose
+    Only git-tracked files with a known comment style are touched. Skipped: symlinks, hardlinks, files whose
     first lines already hold a copyright/SPDX line or say they are generated, empty files, *.min.*,
     vendor/node_modules/third-party folders and --exclude globs. Shebang, <?xml, doctype,
     @charset, coding lines and a UTF-8 BOM stay first; CRLF files stay CRLF.
@@ -50,6 +50,7 @@ def stamp(repo, lic, holder, year, excludes=(), write=False, relicense=False):
         p = repo / rel
         style = STYLES.get(p.suffix[1:].lower())
         if (not style or ".min." in p.name or SKIP_DIRS & set(p.parts[:-1]) or p.is_symlink() or not p.is_file()
+                or p.stat().st_nlink > 1  # a hardlink: writing it would change the file elsewhere too
                 or any(fnmatch.fnmatch(rel, g) for g in excludes)):
             continue
         try:
@@ -113,6 +114,9 @@ def selftest():
         outside = pathlib.Path(out, "x.py")
         outside.write_text("print(2)\n")
         (r / "link.py").symlink_to(outside)  # tracked symlink to a file outside the repo
+        hard = pathlib.Path(out, "hard.py")
+        hard.write_text("print(3)\n")
+        (r / "hard.py").hardlink_to(hard)  # tracked hardlink to a file outside the repo
         subprocess.run(["git", "init", "-q", d], check=True)
         subprocess.run(["git", "-C", d, "add", "."], check=True)
         done, others, stale = stamp(r, "MIT", "LudaLunizz", 2026)
@@ -131,6 +135,7 @@ def selftest():
         assert rd("d.rs").startswith("// Copyright 2020 Someone Else"), "others' notice untouched"
         assert rd("bom.cs") == "\ufeff// Copyright © 2026 LudaLunizz\n// SPDX-License-Identifier: MIT\n\nusing System;\n", rd("bom.cs")
         assert outside.read_text() == "print(2)\n", "symlink target outside the repo untouched"
+        assert hard.read_text() == "print(3)\n", "hardlinked file outside the repo untouched"
         assert rd("old.rs").endswith("GPL-3.0-only\nfn y() {}\n"), "no relicense without --relicense"
         assert stamp(r, "MIT", "LudaLunizz", 2026, excludes=["a.*"])[0] == [], "second run changes nothing"
         done, _, stale = stamp(r, "GPL-3.0-only OR MIT", "LudaLunizz", 2026, excludes=["a.*"], write=True, relicense=True)
